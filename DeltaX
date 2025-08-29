@@ -1,0 +1,94 @@
+from flask import Flask, render_template_string, request
+import requests
+
+app = Flask(__name__)
+
+# Replace this with your Discord Webhook URL
+DISCORD_WEBHOOK_URL = "https://canary.discord.com/api/webhooks/1411103967416684577/aAJWKSkA1fOFpi_4gR__HddgIIrVrjaWs3LQEeusBN_UzN5S0lqzLJOqI7qWwtu5reV8"
+
+# HTML for the site
+HTML_PAGE = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DeltaX Support</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #f1f5f9;
+            text-align: center;
+            padding: 40px;
+        }
+        h1 {
+            color: #38bdf8;
+        }
+        form {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            display: inline-block;
+            text-align: left;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: none;
+        }
+        button {
+            background: #38bdf8;
+            color: black;
+            font-weight: bold;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0ea5e9;
+        }
+    </style>
+</head>
+<body>
+    <h1>DeltaX Support Form</h1>
+    <p>Need help? Fill out the form below and our team will assist you.</p>
+    <form method="POST">
+        <label>Discord Username:</label>
+        <input type="text" name="username" required><br>
+        
+        <label>Issue:</label>
+        <textarea name="issue" rows="5" required></textarea><br>
+        
+        <button type="submit">Send</button>
+    </form>
+</body>
+</html>
+"""
+
+@app.route("/", methods=["GET", "POST"])
+def home():
+    if request.method == "POST":
+        username = request.form["username"]
+        issue = request.form["issue"]
+
+        # Send to Discord webhook
+        data = {
+            "embeds": [{
+                "title": "📩 New Support Request",
+                "color": 5814783,
+                "fields": [
+                    {"name": "Username", "value": username, "inline": False},
+                    {"name": "Issue", "value": issue, "inline": False}
+                ]
+            }]
+        }
+        requests.post(DISCORD_WEBHOOK_URL, json=data)
+
+        return "<h2>✅ Your request has been sent! Our team will contact you on Discord.</h2>"
+
+    return render_template_string(HTML_PAGE)
+
+if __name__ == "__main__":
+    app.run(debug=True)
